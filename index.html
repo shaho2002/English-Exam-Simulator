@@ -255,6 +255,17 @@
   .q-tag{ font-family:'JetBrains Mono',monospace; font-size:10.5px; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); }
   .q-topic-chip{ font-size:11px; background:var(--info-bg); color:var(--info); border:1px solid #cfe0f0; padding:3px 10px; border-radius:20px; }
   .q-prompt{ font-size:16px; line-height:1.85; font-weight:700; margin-bottom:16px; }
+  .q-prompt-row{ display:flex; align-items:flex-start; gap:10px; margin-bottom:16px; }
+  .q-prompt-row .q-prompt{ margin-bottom:0; flex:1; }
+  .speak-btn{
+    flex:none; width:34px; height:34px; border-radius:50%; border:1px solid var(--line); background:#fff;
+    cursor:pointer; font-size:15px; line-height:1; display:inline-flex; align-items:center; justify-content:center;
+    transition:background-color .15s ease, border-color .15s ease, transform .12s ease;
+  }
+  .speak-btn:hover{ background:var(--brass-bg); border-color:var(--brass); transform:scale(1.08); }
+  .speak-btn:active{ transform:scale(.95); }
+  .speak-btn.speaking{ background:var(--brass); border-color:var(--brass); }
+  .vocab-row-speak{ align-self:center; justify-self:center; width:30px; height:30px; font-size:13px; }
 
   .option{
     display:flex; align-items:flex-start; gap:10px; border:1px solid var(--line); border-radius:8px;
@@ -372,13 +383,13 @@
 
   /* table-like layout: header + rows share the same grid columns and horizontal padding */
   .vocab-table-header{
-    display:grid; grid-template-columns:36px 1fr 1fr 40px; gap:10px;
+    display:grid; grid-template-columns:36px 1fr 1fr 34px 40px; gap:10px;
     padding:0 12px 6px; font-size:11px; font-weight:700; color:var(--muted);
     text-transform:uppercase; letter-spacing:.04em;
   }
   .vocab-list{ display:flex; flex-direction:column; gap:6px; margin-bottom:8px; }
   .vocab-row{
-    display:grid; grid-template-columns:36px 1fr 1fr 40px; align-items:stretch; gap:10px;
+    display:grid; grid-template-columns:36px 1fr 1fr 34px 40px; align-items:stretch; gap:10px;
     border:1px solid var(--line); border-radius:8px; padding-inline:12px;
     background:#fbfaf6; overflow:hidden; transition:box-shadow .15s ease, border-color .15s ease;
   }
@@ -468,10 +479,11 @@
     .score-big{font-size:24px;}
   }
   @media (max-width:480px){
-    .vocab-table-header, .vocab-row{ grid-template-columns:26px 1fr 1fr 32px !important; gap:6px !important; padding-inline:10px !important; }
+    .vocab-table-header, .vocab-row{ grid-template-columns:26px 1fr 1fr 28px 30px !important; gap:6px !important; padding-inline:10px !important; }
     .vocab-front{ font-size:13px !important; padding:10px 0 !important; }
     .vocab-back{ font-size:12px !important; padding:10px 0 10px 8px !important; }
     .vocab-row-del{ font-size:13px !important; }
+    .vocab-row-speak{ width:26px !important; height:26px !important; font-size:12px !important; }
     .vocab-table-header{ font-size:10px !important; padding:0 10px 5px !important; }
     .exam-topbar{flex-direction:column; align-items:flex-start;}
     .timer-badge{align-self:stretch; text-align:center;}
@@ -682,6 +694,7 @@
         <div class="vth-check"></div>
         <div class="vth-front">کلمه</div>
         <div class="vth-back">معنی / توضیح</div>
+        <div class="vth-speak"></div>
         <div class="vth-del"></div>
       </div>
       <div id="vocabList" class="vocab-list"></div>
@@ -1302,6 +1315,7 @@ ${SCHEMA_AND_RULES}`;
           '<div class="vocab-front" dir="' + frontDir + '">' + escapeHtml(front) + '</div>' +
           '<div class="vocab-back" data-revealed="false"><span class="vocab-back-content placeholder">👁 برای دیدن ' + revealHint + ' کلیک کن</span></div>' +
         '</div>' +
+        '<button class="speak-btn vocab-row-speak" type="button" title="پخش تلفظ کلمه" aria-label="پخش تلفظ">🔊</button>' +
         '<button class="vocab-row-del" type="button" title="حذف کلمه">🗑</button>';
 
       const checkbox = row.querySelector('.vocab-row-check input');
@@ -1324,6 +1338,11 @@ ${SCHEMA_AND_RULES}`;
           html += '</span>';
           backEl.innerHTML = html;
         }
+      });
+
+      row.querySelector('.vocab-row-speak').addEventListener('click', (e) => {
+        e.stopPropagation();
+        speakText(w.en, 'en-US', e.currentTarget);
       });
 
       row.querySelector('.vocab-row-del').addEventListener('click', () => {
@@ -1703,6 +1722,53 @@ ${SCHEMA_AND_RULES}`;
   const nextBtn = document.getElementById('nextBtn');
   const finishBtn = document.getElementById('finishBtn');
 
+  /* ---------- text-to-speech (browser's built-in Web Speech API, works offline with installed voices) ---------- */
+  const TTS_SUPPORTED = ('speechSynthesis' in window) && (typeof SpeechSynthesisUtterance !== 'undefined');
+  let ttsVoices = [];
+  let ttsActiveBtn = null;
+  function refreshVoices(){
+    if (!TTS_SUPPORTED) return;
+    ttsVoices = window.speechSynthesis.getVoices() || [];
+  }
+  if (TTS_SUPPORTED){
+    refreshVoices();
+    window.speechSynthesis.onvoiceschanged = refreshVoices; /* voices load asynchronously in Chrome/Edge */
+  }
+  function detectSpeechLang(text){
+    const fa = (text.match(/[\u0600-\u06FF]/g) || []).length;
+    const en = (text.match(/[A-Za-z]/g) || []).length;
+    return fa > en ? 'fa-IR' : 'en-US';
+  }
+  function pickVoice(lang){
+    const prefix = lang.split('-')[0].toLowerCase();
+    const norm = v => String(v.lang || '').replace('_','-');
+    return ttsVoices.find(v => norm(v) === lang) || ttsVoices.find(v => norm(v).toLowerCase().startsWith(prefix)) || null;
+  }
+  function stopSpeech(){
+    if (TTS_SUPPORTED) window.speechSynthesis.cancel();
+    if (ttsActiveBtn){ ttsActiveBtn.classList.remove('speaking'); ttsActiveBtn = null; }
+  }
+  function speakText(text, forcedLang, btn){
+    if (!TTS_SUPPORTED){ showToast('مرورگر شما از پخش صوتی پشتیبانی نمی‌کند.'); return; }
+    const clean = String(text || '').trim();
+    if (!clean) return;
+    const wasSameBtn = btn && btn === ttsActiveBtn;
+    stopSpeech();
+    if (wasSameBtn) return; /* second click on the playing button = stop */
+    const lang = forcedLang || detectSpeechLang(clean);
+    refreshVoices();
+    const voice = pickVoice(lang);
+    if (lang.startsWith('fa') && !voice){ showToast('صدای فارسی روی این دستگاه نصب نیست.'); return; }
+    const u = new SpeechSynthesisUtterance(clean);
+    u.lang = lang;
+    if (voice) u.voice = voice;
+    u.rate = 0.92;
+    const finish = () => { if (btn){ btn.classList.remove('speaking'); } if (ttsActiveBtn === btn) ttsActiveBtn = null; };
+    u.onend = finish; u.onerror = finish;
+    if (btn){ btn.classList.add('speaking'); ttsActiveBtn = btn; }
+    window.speechSynthesis.speak(u);
+  }
+
   function showToast(msg){
     const t = document.createElement('div');
     t.className = 'toast'; t.textContent = msg;
@@ -1725,6 +1791,7 @@ ${SCHEMA_AND_RULES}`;
   const promptBuilderArea = document.getElementById('promptBuilderArea');
   const appCard = document.getElementById('appCard');
   function switchScreen(el, subtitle){
+    stopSpeech();
     [screenImport, screenExam, screenResults].forEach(s => s.classList.add('hidden'));
     el.classList.remove('hidden');
     animateIn(el);
@@ -1921,7 +1988,8 @@ ${SCHEMA_AND_RULES}`;
     let html = '<div class="q-card">';
     html += '<div class="q-head"><span class="q-tag">' + (q.type === 'multiple_choice' ? 'چهارگزینه‌ای' : 'تشریحی') + ' — سؤال ' + (currentIndex+1) + '</span>';
     html += '<span class="q-topic-chip">' + escapeHtml(q.topic || '') + '</span></div>';
-    html += '<div class="q-prompt">' + escapeHtml(q.prompt) + '</div>';
+    html += '<div class="q-prompt-row"><div class="q-prompt">' + escapeHtml(q.prompt) + '</div>' +
+      '<button class="speak-btn" id="speakPromptBtn" type="button" title="پخش صوتی سؤال" aria-label="پخش صوتی سؤال">🔊</button></div>';
     if (q.type === 'multiple_choice'){
       q.options.forEach(opt => {
         const checked = answers[q.id] === opt.id ? 'selected' : '';
@@ -1935,6 +2003,8 @@ ${SCHEMA_AND_RULES}`;
     }
     html += '</div>';
     qCardHolder.innerHTML = html;
+    stopSpeech();
+    document.getElementById('speakPromptBtn').addEventListener('click', (e) => speakText(q.prompt, null, e.currentTarget));
     if (q.type === 'multiple_choice'){
       qCardHolder.querySelectorAll('.option').forEach(el => {
         el.addEventListener('click', () => { answers[q.id] = el.getAttribute('data-oid'); renderQuestion(); refreshPalette(); });
@@ -2017,15 +2087,19 @@ ${SCHEMA_AND_RULES}`;
         card.innerHTML =
           '<div class="q-head"><span class="q-tag">سؤال ' + (i+1) + ' — چهارگزینه‌ای</span>' +
           '<span class="badge ' + (a.isCorrect?'ok':'no') + '">' + (a.isCorrect ? 'صحیح' : 'نادرست') + '</span></div>' +
-          '<div class="q-prompt" style="font-size:14.5px;">' + escapeHtml(a.prompt) + '</div>' + optsHtml;
+          '<div class="q-prompt-row"><div class="q-prompt" style="font-size:14.5px;">' + escapeHtml(a.prompt) + '</div>' +
+          '<button class="speak-btn review-speak" type="button" title="پخش صوتی سؤال" aria-label="پخش صوتی سؤال">🔊</button></div>' + optsHtml;
       } else {
         card.className = 'review-card essay-border';
         card.innerHTML =
           '<div class="q-head"><span class="q-tag">سؤال ' + (i+1) + ' — تشریحی</span>' +
           '<span class="badge essay">نیاز به تصحیح دستی/هوش مصنوعی</span></div>' +
-          '<div class="q-prompt" style="font-size:14.5px;">' + escapeHtml(a.prompt) + '</div>' +
+          '<div class="q-prompt-row"><div class="q-prompt" style="font-size:14.5px;">' + escapeHtml(a.prompt) + '</div>' +
+          '<button class="speak-btn review-speak" type="button" title="پخش صوتی سؤال" aria-label="پخش صوتی سؤال">🔊</button></div>' +
           '<div class="essay-answer-box">' + (a.answerText ? escapeHtml(a.answerText) : '<i style="color:var(--muted)">پاسخی وارد نشده</i>') + '</div>';
       }
+      const reviewSpeak = card.querySelector('.review-speak');
+      if (reviewSpeak) reviewSpeak.addEventListener('click', (e) => speakText(a.prompt, null, e.currentTarget));
       list.appendChild(card);
       card.classList.add('fade-in-up');
       card.style.animationDelay = (Math.min(i, 8) * 0.04) + 's';
