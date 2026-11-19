@@ -387,7 +387,18 @@
     padding:0 12px 6px; font-size:11px; font-weight:700; color:var(--muted);
     text-transform:uppercase; letter-spacing:.04em;
   }
-  .vocab-list{ display:flex; flex-direction:column; gap:6px; margin-bottom:8px; }
+  .vocab-scroll{
+    max-height:min(60vh,520px); overflow-y:auto; margin-bottom:10px; padding:0 8px 8px;
+    border:1px solid var(--line); border-radius:10px; background:var(--paper);
+    scrollbar-width:thin; scrollbar-color:#cbc3ab transparent;
+  }
+  .vocab-scroll::-webkit-scrollbar{ width:8px; }
+  .vocab-scroll::-webkit-scrollbar-thumb{ background:#cbc3ab; border-radius:8px; }
+  .vocab-scroll .vocab-table-header{
+    position:sticky; top:0; z-index:2; background:var(--paper); padding-top:8px;
+    border-bottom:1px solid var(--line); margin-bottom:6px;
+  }
+  .vocab-list{ display:flex; flex-direction:column; gap:6px; margin-bottom:0; }
   .vocab-row{
     display:grid; grid-template-columns:36px 1fr 1fr 34px 40px; align-items:stretch; gap:10px;
     border:1px solid var(--line); border-radius:8px; padding-inline:12px;
@@ -558,7 +569,8 @@
     .vocab-back{ font-size:12px !important; padding:10px 0 10px 8px !important; }
     .vocab-row-del{ font-size:13px !important; }
     .vocab-row-speak{ width:26px !important; height:26px !important; font-size:12px !important; }
-    .vocab-table-header{ font-size:10px !important; padding:0 10px 5px !important; }
+    .vocab-table-header{ font-size:10px !important; padding:6px 10px 5px !important; }
+    .vocab-scroll{ max-height:55vh; padding:0 4px 6px; }
     .exam-topbar{flex-direction:column; align-items:flex-start;}
     .timer-badge{align-self:stretch; text-align:center;}
   }
@@ -776,6 +788,7 @@
 
       <div class="flash-hint">💡 روی کارت هر کلمه کلیک کن تا معنی/توضیح (یا معادل انگلیسی) نمایش داده شود؛ با کلیک دوباره پنهان می‌شود.</div>
 
+      <div class="vocab-scroll" id="vocabScroll">
       <div class="vocab-table-header">
         <div class="vth-check"></div>
         <div class="vth-front">کلمه</div>
@@ -784,6 +797,7 @@
         <div class="vth-del"></div>
       </div>
       <div id="vocabList" class="vocab-list"></div>
+      </div>
       <div id="vocabEmptyState" class="vocab-empty">هنوز کلمه‌ای ثبت نکرده‌ای. اولین کلمه‌ات را از فرم بالا اضافه کن.</div>
 
       <div class="btn-row">
@@ -1427,6 +1441,8 @@ ${SCHEMA_AND_RULES}`;
     document.getElementById('vNotes').value = '';
     document.getElementById('vEn').focus();
     renderVocabList();
+    const vs = document.getElementById('vocabScroll');
+    vs.scrollTop = vs.scrollHeight; /* show the word that was just added */
     showToast('کلمه به دفترچه اضافه شد.');
   });
 
@@ -1443,6 +1459,7 @@ ${SCHEMA_AND_RULES}`;
     const emptyEl = document.getElementById('vocabEmptyState');
     listEl.innerHTML = '';
     emptyEl.classList.toggle('show', vocabWords.length === 0);
+    document.getElementById('vocabScroll').classList.toggle('hidden', vocabWords.length === 0);
 
     vocabWords.forEach(w => {
       const row = document.createElement('div');
