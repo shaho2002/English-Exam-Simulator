@@ -461,6 +461,80 @@
     .print-only th{ background:#eee; }
   }
 
+  /* -------- flashcards (full-screen focus mode, isolated from the rest of the page) -------- */
+  .main-tab-fc{ color:var(--brass); }
+  .main-tab-fc:hover{ color:#8f6420; background:var(--brass-bg); }
+  .fc-badge{
+    display:inline-block; margin-inline-start:6px; min-width:20px; padding:1px 6px; border-radius:20px;
+    background:var(--brass); color:#fff; font-size:11px; line-height:1.6; font-family:'JetBrains Mono',monospace;
+  }
+  .fc-overlay{
+    position:fixed; inset:0; z-index:100; display:flex; align-items:center; justify-content:center;
+    background:rgba(20,28,40,.78); backdrop-filter:blur(3px); padding:16px; animation:fadeIn .2s ease both;
+  }
+  @keyframes fadeIn{ from{opacity:0;} to{opacity:1;} }
+  .fc-panel{
+    width:100%; max-width:540px; max-height:100%; overflow:auto; background:var(--paper); border-radius:14px;
+    box-shadow:0 30px 70px -20px rgba(0,0,0,.6); padding:16px 18px 14px;
+  }
+  .fc-topbar{ display:flex; align-items:center; gap:10px; margin-bottom:10px; }
+  .fc-title{ font-weight:800; font-size:15px; flex:1; }
+  .fc-progress-text{ font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--muted); }
+  .fc-close{
+    width:32px; height:32px; border-radius:50%; border:1px solid var(--line); background:#fff; cursor:pointer;
+    font-size:14px; color:var(--muted); transition:.15s;
+  }
+  .fc-close:hover{ background:var(--wrong-bg); color:var(--wrong); border-color:var(--wrong); }
+  .fc-progress{ height:6px; background:#eae6da; border-radius:20px; overflow:hidden; margin-bottom:12px; }
+  .fc-progress-inner{ height:100%; width:0; background:linear-gradient(90deg,var(--brass),#c99a4c); transition:width .25s ease; }
+  .fc-settings{ display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-bottom:12px; }
+  .fc-seg{ display:flex; gap:3px; background:#f2efe4; border-radius:8px; padding:3px; }
+  .fc-seg-btn{
+    font-family:'Vazirmatn',sans-serif; font-weight:700; font-size:11.5px; border:none; background:transparent;
+    color:#6b6250; border-radius:6px; padding:6px 10px; cursor:pointer; transition:.15s;
+  }
+  .fc-seg-btn.active{ background:var(--navy); color:#fff; }
+  .fc-auto{ display:inline-flex; align-items:center; gap:5px; font-size:11.5px; font-weight:700; color:#6b6250; cursor:pointer; }
+  .fc-auto input{ accent-color:var(--brass); cursor:pointer; }
+  .fc-mini{
+    font-family:'Vazirmatn',sans-serif; font-weight:700; font-size:11.5px; border:1px solid var(--line);
+    background:#fff; color:var(--navy); border-radius:20px; padding:5px 12px; cursor:pointer; transition:.15s;
+  }
+  .fc-mini:hover{ background:var(--brass-bg); border-color:var(--brass); }
+
+  .fc-stage{ perspective:1200px; height:min(46vh,300px); min-height:220px; margin-bottom:12px; }
+  .fc-card{
+    position:relative; width:100%; height:100%; transform-style:preserve-3d;
+    transition:transform .5s cubic-bezier(.4,.2,.2,1); cursor:pointer;
+  }
+  .fc-card.flipped{ transform:rotateY(180deg); }
+  .fc-face{
+    position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center;
+    gap:10px; padding:20px 18px; text-align:center; border-radius:12px; border:1px solid var(--line);
+    background:#fff; box-shadow:0 10px 24px -16px rgba(30,42,61,.45);
+    -webkit-backface-visibility:hidden; backface-visibility:hidden; overflow:auto;
+  }
+  .fc-back{ transform:rotateY(180deg); background:#fbf5e6; border-color:#ecd9b3; }
+  .fc-word{ font-size:30px; font-weight:800; line-height:1.4; word-break:break-word; }
+  .fc-word[dir="ltr"]{ font-family:'JetBrains Mono',monospace; font-size:28px; }
+  .fc-notes{ font-size:13px; color:var(--muted); line-height:1.8; max-width:100%; }
+  .fc-tap-hint{ font-size:11.5px; color:#a8a094; }
+  .fc-speak{ position:absolute; top:10px; inset-inline-start:10px; }
+
+  .fc-done{
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px;
+    height:min(46vh,300px); min-height:220px; margin-bottom:12px; text-align:center;
+    border:1px dashed var(--line); border-radius:12px; background:#fbfaf6; animation:fadeInUp .3s ease both;
+  }
+  .fc-done.hidden{ display:none !important; }
+  .fc-done-emoji{ font-size:38px; }
+  .fc-done-title{ font-weight:800; font-size:16px; }
+  .fc-done-actions{ display:flex; gap:8px; margin-top:6px; }
+  .fc-nav{ display:flex; gap:8px; }
+  .fc-nav .btn{ flex:1; }
+  .fc-nav .btn:disabled{ opacity:.4; cursor:not-allowed; }
+  .fc-hint{ text-align:center; font-size:11px; color:#a8a094; margin-top:10px; }
+
   /* -------- responsive overrides (kept last so they win the cascade on narrow screens) -------- */
   @media (max-width:600px){
     .card{padding:18px 16px 20px;}
@@ -488,6 +562,16 @@
     .exam-topbar{flex-direction:column; align-items:flex-start;}
     .timer-badge{align-self:stretch; text-align:center;}
   }
+  @media (max-width:600px){
+    .main-tabs{ gap:4px; padding:4px; }
+    .main-tab{ font-size:12px !important; padding:9px 4px !important; }
+    .fc-overlay{ padding:0; align-items:stretch; }
+    .fc-panel{ border-radius:0; max-width:none; padding:14px 14px 12px; }
+    .fc-stage{ height:44vh; }
+    .fc-word{ font-size:26px; }
+    .fc-word[dir="ltr"]{ font-size:24px; }
+    .fc-hint{ display:none; }
+  }
 </style>
 </head>
 <body>
@@ -503,6 +587,7 @@
   <div class="main-tabs" id="mainTabs">
     <button class="main-tab active" id="mainTabExamBtn" type="button">📝 آزمون عمومی</button>
     <button class="main-tab" id="mainTabVocabBtn" type="button">📚 دفترچه واژگان</button>
+    <button class="main-tab main-tab-fc" id="mainTabFlashBtn" type="button">🗂 فلش‌کارت<span class="fc-badge hidden" id="fcBadge">۰</span></button>
   </div>
 
   <div id="promptBuilderArea">
@@ -650,6 +735,7 @@
       <div class="vocab-utility-row">
         <button class="quick-select-toggle-link" id="quickSelectToggleBtn" type="button">🎯 انتخاب سریع برای آزمون ▾</button>
         <button class="quick-select-toggle-link" id="deleteMenuToggleBtn" type="button">🗑 مدیریت حذف کلمات ▾</button>
+        <button class="quick-select-toggle-link" id="fcOpenLinkBtn" type="button">🗂 فلش‌کارت انتخاب‌شده‌ها</button>
       </div>
 
       <div id="quickSelectPanel" class="quick-select-panel collapse">
@@ -881,6 +967,62 @@
 </div>
 
 <div class="print-only" id="printOnlyVocab"></div>
+
+<div class="fc-overlay hidden" id="fcOverlay" role="dialog" aria-modal="true" aria-label="فلش‌کارت">
+  <div class="fc-panel">
+    <div class="fc-topbar">
+      <div class="fc-title">🗂 فلش‌کارت</div>
+      <div class="fc-progress-text" id="fcProgressText"></div>
+      <button class="fc-close" id="fcCloseBtn" type="button" aria-label="بستن فلش‌کارت" title="بستن (Esc)">✕</button>
+    </div>
+    <div class="fc-progress"><div class="fc-progress-inner" id="fcProgressBar"></div></div>
+
+    <div class="fc-settings">
+      <div class="fc-seg" id="fcOrderSeg">
+        <button type="button" class="fc-seg-btn active" data-order="default">پیش‌فرض</button>
+        <button type="button" class="fc-seg-btn" data-order="random">🔀 تصادفی</button>
+      </div>
+      <div class="fc-seg" id="fcDirSeg">
+        <button type="button" class="fc-seg-btn active" data-dir="en">EN ← فارسی</button>
+        <button type="button" class="fc-seg-btn" data-dir="fa">فارسی ← EN</button>
+      </div>
+      <label class="fc-auto"><input type="checkbox" id="fcAutoSpeak"> پخش خودکار</label>
+      <button type="button" class="fc-mini hidden" id="fcReshuffleBtn">🔀 بُر زدن دوباره</button>
+    </div>
+
+    <div class="fc-stage" id="fcStage">
+      <div class="fc-card" id="fcCard">
+        <div class="fc-face fc-front" id="fcFront">
+          <button class="speak-btn fc-speak" id="fcSpeakFront" type="button" title="پخش تلفظ" aria-label="پخش تلفظ">🔊</button>
+          <div class="fc-word" id="fcFrontText"></div>
+          <div class="fc-tap-hint">برای دیدن پشت کارت کلیک کن</div>
+        </div>
+        <div class="fc-face fc-back" id="fcBack">
+          <button class="speak-btn fc-speak" id="fcSpeakBack" type="button" title="پخش تلفظ" aria-label="پخش تلفظ">🔊</button>
+          <div class="fc-word" id="fcBackText"></div>
+          <div class="fc-notes" id="fcBackNotes"></div>
+          <button type="button" class="fc-mini hidden" id="fcSpeakExample">🔊 پخش جمله‌ی مثال</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="fc-done hidden" id="fcDone">
+      <div class="fc-done-emoji">🎉</div>
+      <div class="fc-done-title">همه‌ی کارت‌ها مرور شد</div>
+      <div class="fc-done-actions">
+        <button type="button" class="btn btn-primary btn-sm" id="fcRestartBtn">از اول</button>
+        <button type="button" class="btn btn-ghost btn-sm" id="fcDoneCloseBtn">بستن</button>
+      </div>
+    </div>
+
+    <div class="fc-nav" id="fcNav">
+      <button type="button" class="btn btn-ghost" id="fcPrevBtn">› قبلی</button>
+      <button type="button" class="btn btn-primary" id="fcFlipBtn">↻ برگردان</button>
+      <button type="button" class="btn btn-ghost" id="fcNextBtn">بعدی ‹</button>
+    </div>
+    <div class="fc-hint">کلیک روی کارت یا Space = برگرداندن · ← → یا کشیدن انگشت = جابه‌جایی · Esc = بستن</div>
+  </div>
+</div>
 
 <script>
 (function(){
@@ -1378,6 +1520,9 @@ ${SCHEMA_AND_RULES}`;
     document.getElementById('vocabSelectedInfo').textContent =
       toPersianDigits(selectedCount) + ' کلمه از ' + toPersianDigits(vocabWords.length) + ' کلمه برای آزمون انتخاب شده';
     document.getElementById('deleteSelectedCount').textContent = toPersianDigits(selectedCount);
+    const fcBadgeEl = document.getElementById('fcBadge');
+    fcBadgeEl.textContent = toPersianDigits(selectedCount);
+    fcBadgeEl.classList.toggle('hidden', selectedCount === 0);
     document.getElementById('deleteSelectedBtn').disabled = selectedCount === 0;
   }
 
@@ -1690,6 +1835,177 @@ ${SCHEMA_AND_RULES}`;
   });
 
   /* =========================================================
+     FLASHCARDS (only the words the user ticked in the vocabulary list)
+     ========================================================= */
+  const fcOverlay = document.getElementById('fcOverlay');
+  const fcCard = document.getElementById('fcCard');
+  let fcBase = [];        // snapshot of the selected words when the session opened
+  let fcDeck = [];        // what is actually shown (default order or shuffled)
+  let fcIndex = 0;
+  let fcOrder = 'default'; // 'default' | 'random'
+  let fcDir = 'en';        // which side is shown first: 'en' | 'fa'
+  let fcFlipped = false;
+  let fcSwapTimer = null;
+
+  function fcShuffle(arr){
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--){
+      const j = Math.floor(Math.random() * (i + 1));
+      const t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+  function fcBuildDeck(){ fcDeck = fcOrder === 'random' ? fcShuffle(fcBase) : fcBase.slice(); }
+
+  function extractEnglishExample(notes){
+    const runs = String(notes || '').match(/[A-Za-z][A-Za-z0-9\s,.'’"!?;:()\-]{6,}/g);
+    if (!runs) return '';
+    return runs.map(s => s.trim()).sort((a, b) => b.length - a.length)[0] || '';
+  }
+
+  function fcRender(){
+    clearTimeout(fcSwapTimer);
+    stopSpeech();
+    const total = fcDeck.length;
+    const done = fcIndex >= total;
+    document.getElementById('fcStage').classList.toggle('hidden', done);
+    document.getElementById('fcDone').classList.toggle('hidden', !done);
+    document.getElementById('fcFlipBtn').classList.toggle('hidden', done);
+    document.getElementById('fcPrevBtn').disabled = fcIndex === 0;
+    document.getElementById('fcNextBtn').classList.toggle('hidden', done);
+    document.getElementById('fcProgressBar').style.width = (total ? Math.round((Math.min(fcIndex, total) / total) * 100) : 0) + '%';
+    document.getElementById('fcProgressText').textContent = done
+      ? toPersianDigits(total) + ' از ' + toPersianDigits(total)
+      : toPersianDigits(fcIndex + 1) + ' از ' + toPersianDigits(total);
+    if (done) return;
+
+    const w = fcDeck[fcIndex];
+    const apply = () => {
+      const frontIsEn = fcDir === 'en';
+      const frontEl = document.getElementById('fcFrontText');
+      const backEl = document.getElementById('fcBackText');
+      frontEl.textContent = frontIsEn ? w.en : w.fa;
+      frontEl.setAttribute('dir', frontIsEn ? 'ltr' : 'rtl');
+      backEl.textContent = frontIsEn ? w.fa : w.en;
+      backEl.setAttribute('dir', frontIsEn ? 'rtl' : 'ltr');
+      document.getElementById('fcBackNotes').textContent = w.notes || '';
+      const example = extractEnglishExample(w.notes);
+      document.getElementById('fcSpeakExample').classList.toggle('hidden', !example);
+      animateIn(fcCard.parentElement);
+      const auto = document.getElementById('fcAutoSpeak').checked;
+      if (auto && frontIsEn) speakText(w.en, 'en-US', null);
+    };
+    if (fcFlipped){
+      fcFlipped = false;
+      fcCard.classList.remove('flipped');
+      fcSwapTimer = setTimeout(apply, 260); /* wait for the card to turn back so the next answer isn't glimpsed */
+    } else {
+      apply();
+    }
+  }
+
+  function fcFlip(){
+    if (fcIndex >= fcDeck.length) return;
+    fcFlipped = !fcFlipped;
+    fcCard.classList.toggle('flipped', fcFlipped);
+    if (fcFlipped && fcDir === 'fa' && document.getElementById('fcAutoSpeak').checked){
+      speakText(fcDeck[fcIndex].en, 'en-US', null);
+    }
+  }
+  function fcNext(){ if (fcIndex < fcDeck.length){ fcIndex++; fcRender(); } }
+  function fcPrev(){ if (fcIndex > 0){ fcIndex--; fcRender(); } }
+
+  function openFlashcards(){
+    const selected = vocabWords.filter(w => w.selected);
+    if (!selected.length){
+      showToast('اول چند کلمه را در دفترچه تیک بزن (یا از «انتخاب سریع» استفاده کن).');
+      switchMainTab('vocab');
+      return;
+    }
+    fcBase = selected;
+    fcIndex = 0; fcFlipped = false;
+    fcCard.classList.remove('flipped');
+    fcBuildDeck();
+    fcOverlay.classList.remove('hidden');
+    document.body.style.overflow = 'hidden';
+    fcRender();
+  }
+  function closeFlashcards(){
+    clearTimeout(fcSwapTimer);
+    stopSpeech();
+    fcOverlay.classList.add('hidden');
+    document.body.style.overflow = '';
+  }
+
+  document.getElementById('mainTabFlashBtn').addEventListener('click', openFlashcards);
+  document.getElementById('fcOpenLinkBtn').addEventListener('click', openFlashcards);
+  document.getElementById('fcCloseBtn').addEventListener('click', closeFlashcards);
+  document.getElementById('fcDoneCloseBtn').addEventListener('click', closeFlashcards);
+  document.getElementById('fcRestartBtn').addEventListener('click', () => {
+    if (fcOrder === 'random') fcBuildDeck();
+    fcIndex = 0; fcRender();
+  });
+  document.getElementById('fcPrevBtn').addEventListener('click', fcPrev);
+  document.getElementById('fcNextBtn').addEventListener('click', fcNext);
+  document.getElementById('fcFlipBtn').addEventListener('click', fcFlip);
+  fcCard.addEventListener('click', fcFlip);
+
+  document.getElementById('fcSpeakFront').addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (fcDeck[fcIndex]) speakText(fcDeck[fcIndex].en, 'en-US', e.currentTarget);
+  });
+  document.getElementById('fcSpeakBack').addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (fcDeck[fcIndex]) speakText(fcDeck[fcIndex].en, 'en-US', e.currentTarget);
+  });
+  document.getElementById('fcSpeakExample').addEventListener('click', (e) => {
+    e.stopPropagation();
+    const w = fcDeck[fcIndex];
+    if (w) speakText(extractEnglishExample(w.notes), 'en-US', e.currentTarget);
+  });
+
+  document.querySelectorAll('#fcOrderSeg .fc-seg-btn').forEach(btn => {
+    btn.addEventListener('click', function(){
+      fcOrder = this.getAttribute('data-order');
+      document.querySelectorAll('#fcOrderSeg .fc-seg-btn').forEach(b => b.classList.toggle('active', b === this));
+      document.getElementById('fcReshuffleBtn').classList.toggle('hidden', fcOrder !== 'random');
+      fcBuildDeck(); fcIndex = 0; fcRender();
+    });
+  });
+  document.querySelectorAll('#fcDirSeg .fc-seg-btn').forEach(btn => {
+    btn.addEventListener('click', function(){
+      fcDir = this.getAttribute('data-dir');
+      document.querySelectorAll('#fcDirSeg .fc-seg-btn').forEach(b => b.classList.toggle('active', b === this));
+      fcFlipped = false; fcCard.classList.remove('flipped');
+      fcRender();
+    });
+  });
+  document.getElementById('fcReshuffleBtn').addEventListener('click', () => {
+    fcBuildDeck(); fcIndex = 0; fcRender();
+    showToast('کارت‌ها دوباره بُر خوردند.');
+  });
+
+  /* keyboard: Esc closes, arrows navigate (RTL: ← is "next"), Space/Enter flips */
+  document.addEventListener('keydown', (e) => {
+    if (fcOverlay.classList.contains('hidden')) return;
+    const tag = (e.target && e.target.tagName) || '';
+    if (e.key === 'Escape'){ closeFlashcards(); }
+    else if (e.key === 'ArrowLeft'){ e.preventDefault(); fcNext(); }
+    else if (e.key === 'ArrowRight'){ e.preventDefault(); fcPrev(); }
+    else if ((e.key === ' ' || e.key === 'Enter') && tag !== 'BUTTON' && tag !== 'INPUT'){ e.preventDefault(); fcFlip(); }
+  });
+  /* touch: swipe left = next, swipe right = previous */
+  let fcTouchX = null;
+  const fcStageEl = document.getElementById('fcStage');
+  fcStageEl.addEventListener('touchstart', (e) => { fcTouchX = e.changedTouches[0].clientX; }, {passive:true});
+  fcStageEl.addEventListener('touchend', (e) => {
+    if (fcTouchX === null) return;
+    const dx = e.changedTouches[0].clientX - fcTouchX;
+    fcTouchX = null;
+    if (Math.abs(dx) > 60){ if (dx < 0) fcNext(); else fcPrev(); }
+  }, {passive:true});
+
+  /* =========================================================
      2. EXAM APP STATE
      ========================================================= */
   let examData = null;
@@ -1797,6 +2113,7 @@ ${SCHEMA_AND_RULES}`;
     animateIn(el);
     stepSubtitle.textContent = subtitle;
     promptBuilderArea.classList.toggle('hidden', el === screenExam || el === screenResults);
+    document.getElementById('mainTabs').classList.toggle('hidden', el === screenExam || el === screenResults);
     appCard.scrollIntoView({behavior:'smooth', block:'start'});
   }
 
