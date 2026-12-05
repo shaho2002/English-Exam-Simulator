@@ -3341,10 +3341,14 @@ ${SCHEMA_AND_RULES}`;
               "https://api.dictionaryapi.dev/api/v2/entries/en/" + encodeURIComponent(key),
               { headers: { "Accept": "application/json" } }
             );
-            if (!response.ok) return [];
+
+            // A 404 means the word has no dictionary entry; other HTTP errors
+            // are treated as temporary failures and must not be cached.
+            if (response.status === 404) return [];
+            if (!response.ok) throw new Error("Dictionary API returned HTTP " + response.status);
 
             const data = await response.json();
-            if (!Array.isArray(data)) return [];
+            if (!Array.isArray(data)) throw new Error("Unexpected Dictionary API response");
 
             const examples = [];
             const seen = new Set();
@@ -3365,14 +3369,18 @@ ${SCHEMA_AND_RULES}`;
             return examples;
           } catch (error) {
             console.warn("دریافت جمله‌های مثال ناموفق بود:", error);
-            return [];
+            return null; // null marks a failed request; do not cache it
           }
         })();
 
         EXAMPLE_CACHE.set(key, request);
         const result = await request;
-        EXAMPLE_CACHE.set(key, result);
-        return result;
+        if (Array.isArray(result)) {
+          EXAMPLE_CACHE.set(key, result); // cache successful results, including no-example results
+          return result;
+        }
+        if (EXAMPLE_CACHE.get(key) === request) EXAMPLE_CACHE.delete(key);
+        return [];
       }
 
       /* =========================================================
