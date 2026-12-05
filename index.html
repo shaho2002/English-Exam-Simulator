@@ -1043,7 +1043,8 @@
       border-radius: 30px;
       font-size: 13px;
       box-shadow: var(--shadow);
-      z-index: 80;
+      /* Above the flashcard overlay so copy feedback remains visible. */
+      z-index: 120;
       max-width: 90vw;
       text-align: center;
       animation: toastIn .25s ease both, toastOut .25s ease 2.35s forwards;
@@ -1259,7 +1260,7 @@
     /* table-like layout: header + rows share the same grid columns and horizontal padding */
     .vocab-table-header {
       display: grid;
-      grid-template-columns: 36px 1fr 1fr 34px 40px;
+      grid-template-columns: 36px 1fr 1fr 34px 36px 40px;
       gap: 10px;
       padding: 0 12px 6px;
       font-size: 11px;
@@ -1309,7 +1310,7 @@
 
     .vocab-row {
       display: grid;
-      grid-template-columns: 36px 1fr 1fr 34px 40px;
+      grid-template-columns: 36px 1fr 1fr 34px 36px 40px;
       align-items: stretch;
       gap: 10px;
       border: 1px solid var(--line);
@@ -1318,6 +1319,7 @@
       background: #fbfaf6;
       overflow: hidden;
       transition: box-shadow .15s ease, border-color .15s ease;
+      position: relative;
     }
 
     .vocab-list .vocab-row:nth-child(even) {
@@ -1406,6 +1408,127 @@
     .vocab-row-del:hover {
       color: var(--wrong);
       transform: scale(1.15);
+    }
+
+    .vocab-row-example {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: transparent;
+      border: none;
+      color: #b7ac96;
+      cursor: pointer;
+      font-size: 14px;
+      transition: .15s;
+    }
+
+    .vocab-row-example:hover {
+      color: var(--info);
+      transform: scale(1.15);
+    }
+
+    .vocab-row-example.active {
+      color: var(--info);
+    }
+
+    .vocab-example-panel {
+      grid-column: 1 / -1;
+      padding: 10px 14px;
+      background: var(--info-bg);
+      border-top: 1px dashed var(--line);
+      font-size: 13px;
+      line-height: 1.9;
+      color: var(--info);
+      animation: fadeInUp .25s ease both;
+      margin: 0 -12px;
+    }
+
+    .vocab-example-panel .ex-text {
+      font-family: 'JetBrains Mono', monospace;
+      direction: ltr;
+      text-align: left;
+      display: inline-block;
+    }
+
+    .vocab-example-panel .ex-label {
+      font-weight: 800;
+      margin-inline-end: 4px;
+    }
+    .vocab-example-panel .ex-list {
+      margin: 6px 0 0;
+      padding-inline-start: 24px;
+    }
+    .vocab-example-panel .ex-list li { margin: 7px 0; }
+    .example-actions { display:inline-flex; align-items:center; gap:5px; margin-inline-start:8px; vertical-align:middle; }
+    .example-action-btn { width:26px; height:26px; display:inline-flex; align-items:center; justify-content:center; border:1px solid #d8e1ec; border-radius:50%; background:#fff; color:#52657d; cursor:pointer; font-size:13px; transition:.15s; }
+    .example-action-btn:hover { background:#eaf1f9; border-color:#8fa8c5; color:#243f61; transform:translateY(-1px); }
+    .example-action-btn.speaking { background:#dce9f7; color:#1e4f80; border-color:#7899bd; }
+    .revealed-example-row { display:flex; align-items:center; flex-wrap:wrap; gap:5px; margin-top:4px; }
+    .fc-example-tools { display:inline-flex; gap:6px; margin-inline-start:8px; vertical-align:middle; }
+    .fc-example-line { display:inline; }
+
+    .skel-line {
+      height: 12px;
+      border-radius: 6px;
+      background: #dfe8f1;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .skel-line::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      transform: translateX(-100%);
+      background: linear-gradient(90deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, .65) 50%, rgba(255, 255, 255, 0));
+      animation: shimmer 1.4s ease-in-out infinite;
+    }
+
+    @keyframes shimmer {
+      100% {
+        transform: translateX(100%);
+      }
+    }
+
+    .verb-example-btn {
+      margin-top: 9px;
+      font-family: 'Vazirmatn', sans-serif;
+      font-weight: 700;
+      font-size: 11.5px;
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--navy);
+      border-radius: 20px;
+      padding: 5px 12px;
+      cursor: pointer;
+      transition: .15s;
+    }
+
+    .verb-example-btn:hover {
+      background: var(--brass-bg);
+      border-color: var(--brass);
+    }
+
+    .verb-example-slot {
+      margin-top: 8px;
+    }
+
+    .verb-example-slot .verb-example-line {
+      background: var(--info-bg);
+      border: 1px solid #cfe0f0;
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 12.5px;
+      color: var(--info);
+      line-height: 1.9;
+    }
+
+    .verb-example-slot .ex-text {
+      font-family: 'JetBrains Mono', monospace;
+      direction: ltr;
+      text-align: left;
+      display: block;
+      margin-top: 2px;
     }
 
     .vocab-selected-info {
@@ -1820,6 +1943,41 @@
       font-size: 28px;
     }
 
+    .fc-example-box {
+      width: 100%;
+      max-width: 620px;
+      margin-top: 10px;
+      text-align: center;
+    }
+    .fc-example-request {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: 1px solid #e5d8bd;
+      border-radius: 20px;
+      background: rgba(255,255,255,.78);
+      color: #80602b;
+      padding: 7px 13px;
+      font: 700 11.5px 'Vazirmatn', sans-serif;
+      cursor: pointer;
+      transition: .15s;
+    }
+    .fc-example-request:hover { background: #faf1de; border-color: #c49a54; }
+    .fc-example-request:disabled { opacity: .55; cursor: wait; }
+    .fc-example-content {
+      margin-top: 8px;
+      padding: 9px 12px;
+      border: 1px solid #e5d8bd;
+      border-radius: 9px;
+      background: rgba(255,255,255,.72);
+      text-align: right;
+      font-size: 12px;
+      line-height: 1.7;
+    }
+    .fc-example-line { direction: ltr; text-align: left; font-family: 'JetBrains Mono', monospace; color: #34445a; padding: 3px 0; }
+    .fc-example-status { color: #777; font-size: 11px; }
+
     .fc-notes {
       font-size: 13px;
       color: var(--muted);
@@ -2093,7 +2251,7 @@
 
       .vocab-table-header,
       .vocab-row {
-        grid-template-columns: 26px 1fr 1fr 28px 30px !important;
+        grid-template-columns: 26px 1fr 1fr 28px 28px 30px !important;
         gap: 6px !important;
         padding-inline: 10px !important;
       }
@@ -2109,6 +2267,10 @@
       }
 
       .vocab-row-del {
+        font-size: 13px !important;
+      }
+
+      .vocab-row-example {
         font-size: 13px !important;
       }
 
@@ -2529,7 +2691,7 @@
           </div>
 
           <div class="flash-hint">💡 روی کارت هر کلمه کلیک کن تا معنی/توضیح (یا معادل انگلیسی) نمایش داده شود؛ با کلیک
-            دوباره پنهان می‌شود.</div>
+            دوباره پنهان می‌شود. جمله‌های نمونه در فلش‌کارت‌ها هم نمایش داده می‌شوند. <span style="color:#8a6b37">اگر جمله‌ها بارگذاری نشدند، اتصال اینترنت را بررسی کن و در صورت نیاز فیلترشکن را روشن کرده و دوباره امتحان کن.</span></div>
 
           <div class="vocab-filter-row" id="vocabFilterRow">
             <input type="search" id="vocabSearch" placeholder="🔍 جست‌وجوی کلمه یا معنی..."
@@ -2549,6 +2711,7 @@
               <div class="vth-front">کلمه</div>
               <div class="vth-back">معنی / توضیح</div>
               <div class="vth-speak"></div>
+              <div class="vth-example"></div>
               <div class="vth-del"></div>
             </div>
             <div id="vocabList" class="vocab-list"></div>
@@ -2784,7 +2947,8 @@
         <div class="fc-seg" id="fcOrderSeg">
           <button type="button" class="fc-seg-btn active" data-order="default">پیش‌فرض</button>
           <button type="button" class="fc-seg-btn" data-order="random">🔀 تصادفی</button>
-          <button type="button" class="fc-seg-btn" data-order="smart">🧠 مرور هوشمند</button>
+          <button type="button" class="fc-seg-btn" data-order="smart-forget">🧠 بر اساس فراموشی</button>
+          <button type="button" class="fc-seg-btn" data-order="smart-difficulty">🎯 بر اساس دشواری</button>
         </div>
         <div class="fc-seg" id="fcDirSeg">
           <button type="button" class="fc-seg-btn active" data-dir="en">EN ← فارسی</button>
@@ -2794,8 +2958,7 @@
         <button type="button" class="fc-mini hidden" id="fcReshuffleBtn">🔀 بُر زدن دوباره</button>
       </div>
 
-      <div class="fc-mode-note hidden" id="fcModeNote">ترتیب بر اساس اولویت است: کلمات «سخت» و «بدون برچسب» و کم‌مرورشده
-        زودتر می‌آیند؛ کلمات «آسان» و پرمرور دیرتر. (فقط از کلمات انتخاب‌شده)</div>
+      <div class="fc-mode-note hidden" id="fcModeNote"></div>
 
       <div class="fc-stage" id="fcStage">
         <div class="fc-card" id="fcCard">
@@ -2803,6 +2966,10 @@
             <button class="speak-btn fc-speak" id="fcSpeakFront" type="button" title="پخش تلفظ"
               aria-label="پخش تلفظ">🔊</button>
             <div class="fc-word" id="fcFrontText"></div>
+            <div class="fc-example-box fc-example-box-front">
+              <button type="button" class="fc-example-request" data-fc-example-request>💬 دریافت جمله‌ی نمونه</button>
+              <div class="fc-example-content hidden" data-fc-example-content aria-live="polite"></div>
+            </div>
             <div class="fc-tap-hint">برای دیدن پشت کارت کلیک کن</div>
           </div>
           <div class="fc-face fc-back" id="fcBack">
@@ -2810,7 +2977,10 @@
               aria-label="پخش تلفظ">🔊</button>
             <div class="fc-word" id="fcBackText"></div>
             <div class="fc-notes" id="fcBackNotes"></div>
-            <button type="button" class="fc-mini hidden" id="fcSpeakExample">🔊 پخش جمله‌ی مثال</button>
+            <div class="fc-example-box fc-example-box-back">
+              <button type="button" class="fc-example-request" data-fc-example-request>💬 دریافت جمله‌ی نمونه</button>
+              <div class="fc-example-content hidden" data-fc-example-content aria-live="polite"></div>
+            </div>
           </div>
         </div>
       </div>
@@ -2834,9 +3004,9 @@
       </div>
 
       <div class="fc-nav" id="fcNav">
-        <button type="button" class="btn btn-ghost" id="fcPrevBtn">› قبلی</button>
-        <button type="button" class="btn btn-primary" id="fcFlipBtn">↻ برگردان</button>
         <button type="button" class="btn btn-ghost" id="fcNextBtn">بعدی ‹</button>
+        <button type="button" class="btn btn-primary" id="fcFlipBtn">↻ برگردان</button>
+        <button type="button" class="btn btn-ghost" id="fcPrevBtn">› قبلی</button>
       </div>
       <div class="fc-hint">کلیک روی کارت یا Space = برگرداندن · ← → یا کشیدن انگشت = جابه‌جایی · Esc = بستن</div>
     </div>
@@ -3156,6 +3326,56 @@ ${SCHEMA_AND_RULES}`;
       }
 
       /* =========================================================
+         EXAMPLE SENTENCE FETCHER (Free Dictionary API)
+         ========================================================= */
+      const EXAMPLE_CACHE = new Map();
+
+      async function fetchExampleSentences(word, forceRefresh = false) {
+        const key = String(word || "").trim().toLowerCase();
+        if (!key) return [];
+        if (!forceRefresh && EXAMPLE_CACHE.has(key)) return EXAMPLE_CACHE.get(key);
+
+        const request = (async () => {
+          try {
+            const response = await fetch(
+              "https://api.dictionaryapi.dev/api/v2/entries/en/" + encodeURIComponent(key),
+              { headers: { "Accept": "application/json" } }
+            );
+            if (!response.ok) return [];
+
+            const data = await response.json();
+            if (!Array.isArray(data)) return [];
+
+            const examples = [];
+            const seen = new Set();
+
+            data.forEach(entry => {
+              (entry.meanings || []).forEach(meaning => {
+                (meaning.definitions || []).forEach(definition => {
+                  const sentence = String(definition.example || "").trim();
+                  const normalized = sentence.toLowerCase();
+                  if (sentence && !seen.has(normalized)) {
+                    seen.add(normalized);
+                    examples.push(sentence);
+                  }
+                });
+              });
+            });
+
+            return examples;
+          } catch (error) {
+            console.warn("دریافت جمله‌های مثال ناموفق بود:", error);
+            return [];
+          }
+        })();
+
+        EXAMPLE_CACHE.set(key, request);
+        const result = await request;
+        EXAMPLE_CACHE.set(key, result);
+        return result;
+      }
+
+      /* =========================================================
          MAIN TABS
          ========================================================= */
       const mainTabExamBtn = document.getElementById('mainTabExamBtn');
@@ -3387,6 +3607,7 @@ ${SCHEMA_AND_RULES}`;
           '<div class="vocab-back" data-revealed="false"><span class="vocab-back-content placeholder">👁 برای دیدن ' + hint + ' کلیک کن</span></div>' +
           '</div>' +
           '<button class="speak-btn vocab-row-speak" type="button" title="پخش تلفظ کلمه" aria-label="پخش تلفظ">🔊</button>' +
+          '<button class="vocab-row-example" type="button" title="نمایش جمله‌های مثال" aria-label="جمله‌های مثال">💬</button>' +
           '<button class="vocab-row-del" type="button" title="حذف کلمه" aria-label="حذف کلمه">🗑</button>' +
           '</div>';
       }
@@ -3474,6 +3695,41 @@ ${SCHEMA_AND_RULES}`;
         const speakBtn = e.target.closest('.vocab-row-speak');
         if (speakBtn) { speakText(w.en, 'en-US', speakBtn); return; }
 
+        /* -------- نمایش جمله‌های مثال از طریق Dictionary API -------- */
+        if (e.target.closest('.vocab-row-example')) {
+          const btn = e.target.closest('.vocab-row-example');
+          const existing = row.querySelector('.vocab-example-panel');
+          if (existing) {
+            existing.remove();
+            btn.classList.remove('active');
+            return;
+          }
+
+          btn.classList.add('active');
+          const panel = document.createElement('div');
+          panel.className = 'vocab-example-panel';
+          panel.innerHTML =
+            '<div class="skel-line" style="width:70%"></div>' +
+            '<div class="skel-line" style="width:45%;margin-top:6px"></div>';
+          row.appendChild(panel);
+
+          fetchExampleSentences(w.en).then(sentences => {
+            if (!row.isConnected || !panel.isConnected) return;
+            if (sentences.length) {
+              panel.innerHTML =
+                '<div class="ex-label">💬 جمله‌های مثال برای ' + escapeHtml(w.en) + ':</div>' +
+                '<ol class="ex-list">' +
+                sentences.map(sentence => '<li><span class="ex-text">' + escapeHtml(sentence) + '</span>' + exampleActionButtons(sentence) + '</li>').join('') +
+                '</ol>';
+            } else {
+              panel.textContent = 'برای این کلمه در دیکشنری جمله‌ی مثالی پیدا نشد. می‌توانی املای کلمه را بررسی کنی یا بعداً دوباره تلاش کنی.';
+            }
+          }).catch(() => {
+            if (panel.isConnected) panel.textContent = 'ارتباط با سرویس دریافت جمله برقرار نشد. اتصال اینترنت را بررسی کن و دوباره تلاش کن.';
+          });
+          return;
+        }
+
         if (e.target.closest('.vocab-row-del')) {
           if (!window.confirm('این کلمه («' + w.en + '») از دفترچه حذف شود؟')) return;
           vocabWords = vocabWords.filter(x => x.id !== w.id);
@@ -3497,7 +3753,7 @@ ${SCHEMA_AND_RULES}`;
           } else {
             back.setAttribute('data-revealed', 'true');
             let html = '<span class="vocab-back-content"><span class="revealed-main" dir="' + (en ? 'rtl' : 'ltr') + '">' + escapeHtml(en ? w.fa : w.en) + '</span>';
-            if (w.notes) html += '<span class="revealed-notes">' + escapeHtml(w.notes) + '</span>';
+            if (w.notes) html += '<span class="revealed-notes">' + notesWithExampleAudio(w.notes) + '</span>'; 
             html += '</span>';
             back.innerHTML = html;
           }
@@ -3871,7 +4127,7 @@ ${SCHEMA_AND_RULES}`;
       let fcBase = [];
       let fcDeck = [];
       let fcIndex = 0;
-      let fcOrder = 'default'; // 'default' | 'random' | 'smart'
+      let fcOrder = 'default'; // 'default' | 'random' | 'smart-forget' | 'smart-difficulty'
       let fcDir = 'en';
       let fcFlipped = false;
       let fcSwapTimer = null;
@@ -3885,37 +4141,53 @@ ${SCHEMA_AND_RULES}`;
         return a;
       }
 
-      /* ---- smart priority: tag + review count + recency ----
-         higher score = higher priority (shown earlier)
-         - hard tag → +40 base
-         - untagged → +30
-         - medium → +20
-         - easy → +10
-         - each review lowers the score (well-known words sink)
-         - reviewed long ago → recency bonus
-         No negative values: reviewed just now still gets the base tag score. */
-      function fcPriority(w) {
-        const base = (w.tag === 'hard') ? 40 : (w.tag === 'medium') ? 20 : (w.tag === 'easy') ? 10 : 30;
-        const reviewPenalty = Math.min(w.reviews || 0, 10) * 3;   // up to -30
-        let recencyBonus = 0;
-        if (w.lastReviewed) {
-          const days = (Date.now() - w.lastReviewed) / 86400000;
-          recencyBonus = Math.min(Math.max(days, 0), 30) * 0.5;    // up to +15
-        } else {
-          recencyBonus = 15;                                       // never reviewed → full bonus
-        }
-        return base - reviewPenalty + recencyBonus;
+      /* ---- smart priorities ----
+         Higher scores appear earlier. Both modes use the same shared word data.
+         Forgetting mode keeps the original scoring behavior.
+         Difficulty mode weights review count by tag and adds the same recency bonus. */
+      function fcRecencyBonus(w) {
+        if (!w.lastReviewed) return 15; // never reviewed
+        const days = (Date.now() - w.lastReviewed) / 86400000;
+        return Math.min(Math.max(days, 0), 30) * 0.5; // up to +15
       }
-      function fcSmartSort(list) {
+      function fcForgetPriority(w) {
+        const base = (w.tag === 'hard') ? 40 : (w.tag === 'medium') ? 20 : (w.tag === 'easy') ? 10 : 30;
+        const reviewPenalty = Math.min(w.reviews || 0, 10) * 3;
+        return base - reviewPenalty + fcRecencyBonus(w);
+      }
+      function fcDifficultyPriority(w) {
+        // Difficulty is the primary sort key: hard -> medium/untagged -> easy.
+        // Review count and recency only fine-tune the order within each difficulty.
+        const difficultyRank = { hard: 3, medium: 2, easy: 1 };
+        const rank = difficultyRank[w.tag] ?? 2; // untagged words use medium rank
+        return rank * 100000 + (w.reviews || 0) * 100 + fcRecencyBonus(w);
+      }
+      function fcSmartSort(list, priorityFn) {
         return fcShuffle(list)
-          .map(w => ({ w, p: fcPriority(w) }))
+          .map(w => ({ w, p: priorityFn(w) }))
           .sort((a, b) => b.p - a.p)
           .map(x => x.w);
       }
       function fcBuildDeck() {
         if (fcOrder === 'random') fcDeck = fcShuffle(fcBase);
-        else if (fcOrder === 'smart') fcDeck = fcSmartSort(fcBase);
+        else if (fcOrder === 'smart-forget') fcDeck = fcSmartSort(fcBase, fcForgetPriority);
+        else if (fcOrder === 'smart-difficulty') fcDeck = fcSmartSort(fcBase, fcDifficultyPriority);
         else fcDeck = fcBase.slice();
+      }
+      function fcIsSmartOrder() {
+        return fcOrder === 'smart-forget' || fcOrder === 'smart-difficulty';
+      }
+      function fcUpdateOrderUI() {
+        const reBtn = document.getElementById('fcReshuffleBtn');
+        const note = document.getElementById('fcModeNote');
+        reBtn.classList.toggle('hidden', fcOrder === 'default');
+        reBtn.textContent = fcIsSmartOrder() ? '🔄 محاسبه‌ی دوباره‌ی ترتیب' : '🔀 بُر زدن دوباره';
+        note.classList.toggle('hidden', !fcIsSmartOrder());
+        if (fcOrder === 'smart-forget') {
+          note.textContent = 'تمرکز این روش بر کلماتی است که احتمالاً نیاز بیشتری به مرور دوباره دارند؛ به‌ویژه کلماتی که مدت بیشتری از آخرین مرورشان گذشته است.';
+        } else if (fcOrder === 'smart-difficulty') {
+          note.textContent = 'تمرکز این روش بر کلمات دشوارتر و کلماتی است که بیشتر مرور شده‌اند؛ با درنظرگرفتن مدت‌زمانی که از آخرین مرورشان گذشته است.';
+        }
       }
 
       /* ---- count a "review" only once per card per session ---- */
@@ -3939,6 +4211,77 @@ ${SCHEMA_AND_RULES}`;
         const runs = String(notes || '').match(/[A-Za-z][A-Za-z0-9\s,.'’"!?;:()\-]{6,}/g);
         if (!runs) return '';
         return runs.map(s => s.trim()).sort((a, b) => b.length - a.length)[0] || '';
+      }
+
+      function exampleActionButtons(sentence) {
+        const safe = escapeHtml(sentence);
+        return '<span class="example-actions">' +
+          '<button type="button" class="example-action-btn" data-example-action="speak" data-example-text="' + safe + '" title="پخش همین جمله" aria-label="پخش جمله">🔊</button>' +
+          '<button type="button" class="example-action-btn" data-example-action="copy" data-example-text="' + safe + '" title="کپی جمله" aria-label="کپی جمله">⧉</button>' +
+          '</span>';
+      }
+      function notesWithExampleAudio(notes) {
+        const raw = String(notes || '');
+        const example = extractEnglishExample(raw);
+        if (!example) return escapeHtml(raw);
+        const at = raw.indexOf(example);
+        return escapeHtml(raw.slice(0, at)) + '<span class="revealed-example-row"><span dir="ltr">' + escapeHtml(example) + '</span>' +
+          '<button type="button" class="example-action-btn" data-example-action="speak" data-example-text="' + escapeHtml(example) + '" title="پخش مثال نوشته‌شده توسط کاربر" aria-label="پخش مثال">🔊</button></span>' +
+          escapeHtml(raw.slice(at + example.length));
+      }
+
+      let fcCurrentExample = '';
+      let fcExampleRequestToken = 0;
+
+      function fcSetExampleUI(state, sentence = '') {
+        document.querySelectorAll('#fcCard [data-fc-example-request]').forEach(button => {
+          button.disabled = state === 'loading';
+          button.textContent = state === 'loaded' ? '🔄 درخواست جمله‌ی دیگر' :
+            state === 'loading' ? '⏳ در حال دریافت…' : '💬 دریافت جمله‌ی نمونه';
+        });
+        document.querySelectorAll('#fcCard [data-fc-example-content]').forEach(content => {
+          content.classList.toggle('hidden', state === 'idle');
+          content.replaceChildren();
+          if (state === 'loading') {
+            const msg = document.createElement('div');
+            msg.className = 'fc-example-status';
+            msg.textContent = 'در حال دریافت جمله‌ی نمونه…';
+            content.appendChild(msg);
+          } else if (state === 'loaded' && sentence) {
+            const line = document.createElement('div');
+            line.className = 'fc-example-line';
+            line.textContent = sentence;
+            const tools = document.createElement('span');
+            tools.className = 'fc-example-tools';
+            tools.innerHTML = exampleActionButtons(sentence);
+            line.appendChild(tools);
+            content.appendChild(line);
+          } else if (state === 'empty') {
+            const msg = document.createElement('div');
+            msg.className = 'fc-example-status';
+            msg.textContent = 'برای این کلمه جمله‌ای دریافت نشد. اتصال اینترنت را بررسی کن؛ اگر باز نشد، فیلترشکن را روشن کن و دوباره درخواست بده.';
+            content.appendChild(msg);
+          }
+        });
+      }
+
+      async function fcLoadExamples(word) {
+        const token = ++fcExampleRequestToken;
+        const previousExample = fcCurrentExample;
+        fcSetExampleUI('loading');
+        const sentences = await fetchExampleSentences(word, true);
+        // Ignore a late response if the learner has moved to another card.
+        if (token !== fcExampleRequestToken || !fcDeck[fcIndex] || fcDeck[fcIndex].en !== word) return;
+
+        if (sentences.length) {
+          const alternatives = sentences.filter(sentence => sentence !== previousExample);
+          const pool = alternatives.length ? alternatives : sentences;
+          fcCurrentExample = pool[Math.floor(Math.random() * pool.length)];
+          fcSetExampleUI('loaded', fcCurrentExample);
+        } else {
+          fcCurrentExample = '';
+          fcSetExampleUI('empty');
+        }
       }
 
       function fcRender() {
@@ -3968,9 +4311,10 @@ ${SCHEMA_AND_RULES}`;
           frontEl.setAttribute('dir', frontIsEn ? 'ltr' : 'rtl');
           backEl.textContent = frontIsEn ? w.fa : w.en;
           backEl.setAttribute('dir', frontIsEn ? 'rtl' : 'ltr');
-          document.getElementById('fcBackNotes').textContent = w.notes || '';
-          const example = extractEnglishExample(w.notes);
-          document.getElementById('fcSpeakExample').classList.toggle('hidden', !example);
+          document.getElementById('fcBackNotes').innerHTML = notesWithExampleAudio(w.notes || '');
+          fcCurrentExample = '';
+          fcExampleRequestToken++;
+          fcSetExampleUI('idle');
           animateIn(fcCard.parentElement);
           const auto = document.getElementById('fcAutoSpeak').checked;
           if (auto && frontIsEn) speakText(w.en, 'en-US', null);
@@ -4038,7 +4382,11 @@ ${SCHEMA_AND_RULES}`;
       document.getElementById('fcPrevBtn').addEventListener('click', fcPrev);
       document.getElementById('fcNextBtn').addEventListener('click', fcNext);
       document.getElementById('fcFlipBtn').addEventListener('click', fcFlip);
-      fcCard.addEventListener('click', fcFlip);
+      fcCard.addEventListener('click', (e) => {
+        // Controls must never trigger the card's flip action.
+        if (e.target.closest('button, a, input, textarea, select, [data-example-action]')) return;
+        fcFlip();
+      });
 
       document.getElementById('fcSpeakFront').addEventListener('click', (e) => {
         e.stopPropagation();
@@ -4048,20 +4396,19 @@ ${SCHEMA_AND_RULES}`;
         e.stopPropagation();
         if (fcDeck[fcIndex]) speakText(fcDeck[fcIndex].en, 'en-US', e.currentTarget);
       });
-      document.getElementById('fcSpeakExample').addEventListener('click', (e) => {
+      fcCard.addEventListener('click', (e) => {
+        const requestButton = e.target.closest('[data-fc-example-request]');
+        if (!requestButton) return;
         e.stopPropagation();
         const w = fcDeck[fcIndex];
-        if (w) speakText(extractEnglishExample(w.notes), 'en-US', e.currentTarget);
+        if (w && !requestButton.disabled) fcLoadExamples(w.en);
       });
 
       document.querySelectorAll('#fcOrderSeg .fc-seg-btn').forEach(btn => {
         btn.addEventListener('click', function () {
           fcOrder = this.getAttribute('data-order');
           document.querySelectorAll('#fcOrderSeg .fc-seg-btn').forEach(b => b.classList.toggle('active', b === this));
-          const reBtn = document.getElementById('fcReshuffleBtn');
-          reBtn.classList.toggle('hidden', fcOrder === 'default');
-          reBtn.textContent = fcOrder === 'smart' ? '🔄 محاسبه‌ی دوباره‌ی ترتیب' : '🔀 بُر زدن دوباره';
-          document.getElementById('fcModeNote').classList.toggle('hidden', fcOrder !== 'smart');
+          fcUpdateOrderUI();
           fcBuildDeck(); fcIndex = 0; fcRender();
         });
       });
@@ -4086,7 +4433,7 @@ ${SCHEMA_AND_RULES}`;
       });
       document.getElementById('fcReshuffleBtn').addEventListener('click', () => {
         fcBuildDeck(); fcIndex = 0; fcRender();
-        showToast(fcOrder === 'smart' ? 'ترتیب دوباره بر اساس اولویت محاسبه شد.' : 'کارت‌ها دوباره بُر خوردند.');
+        showToast(fcIsSmartOrder() ? 'ترتیب دوباره بر اساس اولویت محاسبه شد.' : 'کارت‌ها دوباره بُر خوردند.');
       });
 
       /* keyboard */
@@ -4188,6 +4535,26 @@ ${SCHEMA_AND_RULES}`;
         if (btn) { btn.classList.add('speaking'); ttsActiveBtn = btn; }
         window.speechSynthesis.speak(u);
       }
+
+      document.addEventListener('click', async (e) => {
+        const actionBtn = e.target.closest('[data-example-action]');
+        if (!actionBtn) return;
+        e.stopPropagation();
+        const sentence = actionBtn.getAttribute('data-example-text') || '';
+        if (actionBtn.getAttribute('data-example-action') === 'speak') {
+          speakText(sentence, 'en-US', actionBtn);
+        } else if (actionBtn.getAttribute('data-example-action') === 'copy') {
+          try {
+            if (navigator.clipboard && window.isSecureContext) await navigator.clipboard.writeText(sentence);
+            else {
+              const area = document.createElement('textarea'); area.value = sentence;
+              area.style.position = 'fixed'; area.style.opacity = '0'; document.body.appendChild(area);
+              area.select(); document.execCommand('copy'); area.remove();
+            }
+            showToast('جمله کپی شد.');
+          } catch (err) { showToast('کپی‌کردن جمله انجام نشد.'); }
+        }
+      });
 
       function showToast(msg) {
         const t = document.createElement('div');
