@@ -1454,6 +1454,22 @@
       font-weight: 800;
       margin-inline-end: 4px;
     }
+    .vocab-example-close, .fc-example-close {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      font: inherit;
+      font-size: 12px;
+      padding: 2px 7px;
+      border-radius: 12px;
+      margin-inline-start: 8px;
+    }
+    .vocab-example-close:hover, .fc-example-close:hover {
+      background: rgba(100, 116, 139, .12);
+      color: var(--text);
+    }
+    .vocab-example-heading { display:flex; align-items:center; justify-content:space-between; gap:8px; }
     .vocab-example-panel .ex-list {
       margin: 6px 0 0;
       padding-inline-start: 24px;
@@ -3703,6 +3719,13 @@ ${SCHEMA_AND_RULES}`;
         const speakBtn = e.target.closest('.vocab-row-speak');
         if (speakBtn) { speakText(w.en, 'en-US', speakBtn); return; }
 
+        const closeExample = e.target.closest('.vocab-example-close');
+        if (closeExample) {
+          row.querySelector('.vocab-example-panel')?.remove();
+          row.querySelector('.vocab-row-example')?.classList.remove('active');
+          return;
+        }
+
         /* -------- نمایش جمله‌های مثال از طریق Dictionary API -------- */
         if (e.target.closest('.vocab-row-example')) {
           const btn = e.target.closest('.vocab-row-example');
@@ -3725,15 +3748,15 @@ ${SCHEMA_AND_RULES}`;
             if (!row.isConnected || !panel.isConnected) return;
             if (sentences.length) {
               panel.innerHTML =
-                '<div class="ex-label">💬 جمله‌های مثال برای ' + escapeHtml(w.en) + ':</div>' +
+                '<div class="vocab-example-heading"><div class="ex-label">💬 جمله‌های مثال برای ' + escapeHtml(w.en) + ':</div><button type="button" class="vocab-example-close" aria-label="بستن جمله‌های نمونه" title="بستن">× بستن</button></div>' +
                 '<ol class="ex-list">' +
                 sentences.map(sentence => '<li><span class="ex-text">' + escapeHtml(sentence) + '</span>' + exampleActionButtons(sentence) + '</li>').join('') +
                 '</ol>';
             } else {
-              panel.textContent = 'برای این کلمه در دیکشنری جمله‌ی مثالی پیدا نشد. می‌توانی املای کلمه را بررسی کنی یا بعداً دوباره تلاش کنی.';
+              panel.innerHTML = '<div class="vocab-example-heading"><span>برای این کلمه در دیکشنری جمله‌ی مثالی پیدا نشد. می‌توانی املای کلمه را بررسی کنی یا بعداً دوباره تلاش کنی.</span><button type="button" class="vocab-example-close" aria-label="بستن" title="بستن">×</button></div>';
             }
           }).catch(() => {
-            if (panel.isConnected) panel.textContent = 'ارتباط با سرویس دریافت جمله برقرار نشد. اتصال اینترنت را بررسی کن و دوباره تلاش کن.';
+            if (panel.isConnected) panel.innerHTML = '<div class="vocab-example-heading"><span>ارتباط با سرویس دریافت جمله برقرار نشد. اتصال اینترنت را بررسی کن و دوباره تلاش کن.</span><button type="button" class="vocab-example-close" aria-label="بستن" title="بستن">×</button></div>';
           });
           return;
         }
@@ -4264,11 +4287,23 @@ ${SCHEMA_AND_RULES}`;
             tools.innerHTML = exampleActionButtons(sentence);
             line.appendChild(tools);
             content.appendChild(line);
+            const close = document.createElement('button');
+            close.type = 'button';
+            close.className = 'fc-example-close';
+            close.textContent = '× بستن';
+            close.setAttribute('aria-label', 'بستن جمله‌ی نمونه');
+            content.appendChild(close);
           } else if (state === 'empty') {
             const msg = document.createElement('div');
             msg.className = 'fc-example-status';
             msg.textContent = 'برای این کلمه جمله‌ای دریافت نشد. اتصال اینترنت را بررسی کن؛ اگر باز نشد، فیلترشکن را روشن کن و دوباره درخواست بده.';
             content.appendChild(msg);
+            const close = document.createElement('button');
+            close.type = 'button';
+            close.className = 'fc-example-close';
+            close.textContent = '× بستن';
+            close.setAttribute('aria-label', 'بستن پیام جمله‌ی نمونه');
+            content.appendChild(close);
           }
         });
       }
@@ -4405,6 +4440,11 @@ ${SCHEMA_AND_RULES}`;
         if (fcDeck[fcIndex]) speakText(fcDeck[fcIndex].en, 'en-US', e.currentTarget);
       });
       fcCard.addEventListener('click', (e) => {
+        if (e.target.closest('.fc-example-close')) {
+          e.stopPropagation();
+          fcSetExampleUI('idle');
+          return;
+        }
         const requestButton = e.target.closest('[data-fc-example-request]');
         if (!requestButton) return;
         e.stopPropagation();
